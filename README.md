@@ -1,144 +1,156 @@
-# 📄 PDF Reader Chatbot
+# PDF Reader Chatbot
 
-An AI-powered PDF Reader Chatbot built using **LangChain, Groq, Hugging Face Embeddings, and Chroma Cloud**. It uses **Retrieval-Augmented Generation (RAG)** to understand PDF documents and answer user questions based on their contents.
+An AI-powered PDF Reader Chatbot built using **LangChain, Groq, Hugging Face Embeddings, and Chroma Cloud**. The application leverages **Retrieval-Augmented Generation (RAG)** to understand PDF documents and generate contextually relevant answers to user queries.
 
-Instead of manually searching through lengthy documents, users can interact with a PDF through a conversational interface in the terminal.
+Instead of manually navigating lengthy documents, users can interact with PDF files through a conversational interface in the terminal, making document analysis and information retrieval more efficient.
 
-## 🚀 Features
+## Features
 
-- **PDF Document Loading:** Extracts text from PDF documents using PyPDFLoader.
-- **Text Chunking:** Splits extracted text into smaller, overlapping chunks for efficient retrieval.
-- **Semantic Embeddings:** Converts text chunks into vector embeddings using Hugging Face's `all-MiniLM-L6-v2` model.
-- **Cloud Vector Database:** Stores and retrieves document embeddings using Chroma Cloud.
-- **Semantic Search:** Retrieves the most relevant document chunks based on the user's question.
+- **PDF Document Loading:** Extracts text from PDF documents using LangChain's `PyPDFLoader`.
+- **Intelligent Text Chunking:** Divides extracted text into smaller, overlapping chunks to improve retrieval accuracy.
+- **Semantic Embeddings:** Generates vector representations using Hugging Face's `all-MiniLM-L6-v2` embedding model.
+- **Cloud-Based Vector Storage:** Stores and manages document embeddings using Chroma Cloud.
+- **Semantic Search:** Retrieves the five most relevant document chunks based on the user's query.
 - **LLM-Powered Responses:** Uses Groq-hosted language models to generate contextual answers.
-- **RAG Pipeline:** Combines document retrieval and language generation using LangChain Expression Language (LCEL).
-- **Context-Aware Answers:** Instructs the model to answer using the retrieved document context rather than inventing information.
-- **Page References:** Includes PDF page information in the retrieved context to help locate relevant information.
+- **RAG Architecture:** Integrates document retrieval and response generation using LangChain Expression Language (LCEL).
+- **Context-Grounded Responses:** Guides the language model to generate answers based on retrieved document content.
+- **Page-Level Metadata:** Preserves PDF page information in retrieved document chunks to help identify relevant source content.
 
-## 🛠️ Tech Stack
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
-| LangChain | RAG pipeline and LLM orchestration |
-| Groq | LLM inference |
+| LangChain | Document processing and LLM orchestration |
+| Groq | Large Language Model inference |
 | Hugging Face | Text embedding generation |
 | Sentence Transformers | `all-MiniLM-L6-v2` embedding model |
-| Chroma Cloud | Cloud-based vector database |
-| PyPDFLoader | PDF document loading |
-| RecursiveCharacterTextSplitter | Text chunking |
-| LCEL | Building the retrieval and generation chain |
+| Chroma Cloud | Cloud-hosted vector database |
+| PyPDFLoader | PDF document loading and text extraction |
+| RecursiveCharacterTextSplitter | Document text chunking |
+| LCEL | Retrieval and generation pipeline |
 | python-dotenv | Environment variable management |
 
-## 🧠 How It Works
+## System Architecture
 
-The application follows a Retrieval-Augmented Generation (RAG) architecture.
+The application follows a Retrieval-Augmented Generation (RAG) architecture, combining semantic document retrieval with large language model inference.
+
+### Document Ingestion Pipeline
 
 ```text
-             PDF Document
-                  |
-                  ▼
-           PyPDFLoader
-                  |
-                  ▼
-          Extract PDF Text
-                  |
-                  ▼
-       Recursive Text Splitter
-                  |
-                  ▼
-          Text Chunks
-                  |
-                  ▼
-       Hugging Face Embeddings
-                  |
-                  ▼
-            Chroma Cloud
-          (Vector Database)
-
-
-          USER QUESTION
-                  |
-                  ▼
-          Query Embedding
-                  |
-                  ▼
-        Semantic Retrieval
-                  |
-                  ▼
-       Relevant Document Chunks
-                  |
-                  ▼
-       Context + User Question
-                  |
-                  ▼
-             Chat Prompt
-                  |
-                  ▼
-             Groq LLM
-                  |
-                  ▼
-          Generated Answer
+PDF Document
+     |
+     v
+PyPDFLoader
+     |
+     v
+Extract PDF Text
+     |
+     v
+Recursive Character Splitter
+     |
+     v
+Text Chunks
+     |
+     v
+Hugging Face Embeddings
+     |
+     v
+Chroma Cloud
+(Vector Database)
 ```
 
-### RAG Pipeline
+### Question Answering Pipeline
 
-1. **Document Loading:** The PDF is loaded and its text is extracted page by page.
-2. **Text Splitting:** The extracted text is divided into smaller chunks using `RecursiveCharacterTextSplitter`.
-3. **Embedding Generation:** Hugging Face converts each chunk into a numerical vector representation.
-4. **Vector Storage:** The embeddings and corresponding document chunks are stored in Chroma Cloud.
-5. **Retrieval:** When a user asks a question, the retriever searches for the five most relevant chunks.
-6. **Prompt Construction:** The retrieved context and user's question are passed to a ChatPromptTemplate.
-7. **Response Generation:** Groq's LLM generates an answer using the retrieved context.
+```text
+User Question
+     |
+     v
+Query Embedding
+     |
+     v
+Semantic Retrieval
+     |
+     v
+Relevant Document Chunks
+     |
+     v
+Context + User Question
+     |
+     v
+Chat Prompt
+     |
+     v
+Groq LLM
+     |
+     v
+Generated Answer
+```
 
-## 📂 Project Structure
+### RAG Workflow
+
+1. **Document Loading:** Loads the PDF and extracts its textual content page by page.
+2. **Text Splitting:** Divides the extracted content into smaller chunks using `RecursiveCharacterTextSplitter`.
+3. **Embedding Generation:** Converts document chunks into numerical vector representations using Hugging Face embeddings.
+4. **Vector Storage:** Stores embeddings and their associated document chunks in Chroma Cloud.
+5. **Semantic Retrieval:** Converts the user's query into an embedding and retrieves the five most relevant document chunks.
+6. **Prompt Construction:** Combines the retrieved context with the user's question using `ChatPromptTemplate`.
+7. **Response Generation:** Passes the constructed prompt to a Groq-hosted language model to generate a context-aware response.
+
+## Project Structure
 
 ```text
 PDF-Reader-Chatbot/
-│
-├── data/
-│   └── sample.pdf
-│
-├── app.py
-├── .env
-├── .gitignore
-├── requirements.txt
-└── README.md
+|
+|-- data/
+|   |-- sample.pdf
+|
+|-- app.py
+|-- .env
+|-- .gitignore
+|-- requirements.txt
+|-- README.md
 ```
 
-## ⚙️ Installation and Setup
+### File Descriptions
 
-### 1. Clone the repository
+- `app.py` - Main application containing the RAG implementation.
+- `data/` - Directory containing the PDF document.
+- `.env` - Stores API credentials and configuration variables.
+- `.gitignore` - Specifies files and directories excluded from Git tracking.
+- `requirements.txt` - Contains the project's Python dependencies.
+- `README.md` - Project documentation and setup instructions.
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PDF-Reader-Chatbot.git
-cd PDF-Reader-Chatbot
+git clone https://github.com/Sagnik0310/Pdf-chatbot.git
+cd Pdf-chatbot
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate it on Windows PowerShell:
+Activate the virtual environment on Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
-Create a `.env` file in the project root directory.
-
-Add the following credentials:
+Create a `.env` file in the project's root directory and add the required credentials:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
@@ -148,35 +160,45 @@ CHROMA_TENANT=your_chroma_tenant
 CHROMA_DATABASE=your_chroma_database
 ```
 
-You will need:
+Required API credentials:
 
-- **Groq API Key:** Obtain it from [Groq Console](https://console.groq.com/).
-- **Chroma Cloud Credentials:** Obtain them from [Chroma Cloud](https://www.trychroma.com/).
+- **Groq API Key:** Available through the [Groq Console](https://console.groq.com/).
+- **Chroma Cloud Credentials:** Available through [Chroma Cloud](https://www.trychroma.com/).
 
-Never commit your API keys or `.env` file to GitHub.
+**Security Notice:** Never commit your `.env` file or expose API credentials in your source code or public repositories. Ensure that `.env` is included in `.gitignore`.
 
-### 5. Add your PDF
+### 5. Add a PDF Document
 
-Place your PDF document inside the `data/` directory.
+Place the PDF document you want to analyze inside the `data/` directory.
 
 ```text
 data/
-└── sample.pdf
+|-- sample.pdf
 ```
 
-The current implementation is configured to process one PDF at a time.
+The current implementation is configured to process one PDF document at a time.
 
-### 6. Run the application
+### 6. Run the Application
+
+Start the chatbot using:
 
 ```bash
 python app.py
 ```
 
-Once the application starts, enter your questions in the terminal.
+Once the application starts, enter your questions directly into the terminal.
 
-Type `exit`, `quit`, or `bye` to stop the chatbot.
+To terminate the chatbot, enter:
 
-## 💬 Example Interaction
+```text
+exit
+quit
+bye
+```
+
+## Example Interaction
+
+The following illustrates the expected terminal interaction:
 
 ```text
 PDF Reader Chatbot is ready!
@@ -194,13 +216,13 @@ You: exit
 Exiting chatbot...
 ```
 
-*The responses above illustrate the expected interaction format.*
+*Note: The responses shown above are illustrative examples.*
 
-## 🔑 Important Implementation Details
+## Technical Implementation Details
 
-### Text Chunking
+### 1. Text Chunking
 
-The application uses:
+The application uses `RecursiveCharacterTextSplitter` to divide extracted PDF content into manageable text segments.
 
 ```python
 RecursiveCharacterTextSplitter(
@@ -209,67 +231,74 @@ RecursiveCharacterTextSplitter(
 )
 ```
 
-- `chunk_size = 500`: Limits the size of individual text chunks.
-- `chunk_overlap = 100`: Preserves contextual continuity between consecutive chunks.
+- **Chunk Size (500):** Defines the maximum target size of each text chunk.
+- **Chunk Overlap (100):** Maintains contextual continuity between consecutive chunks.
 
-### Embedding Model
+### 2. Embedding Model
 
-The project uses:
+The application uses:
 
-```python
+```text
 sentence-transformers/all-MiniLM-L6-v2
 ```
 
-This model converts text into vector representations that allow semantically similar content to be retrieved.
+This lightweight sentence-transformer model converts text into dense vector representations, enabling semantic similarity searches.
 
-### Vector Database
+### 3. Vector Database
 
-Chroma Cloud is used to store document embeddings and perform similarity-based retrieval.
+Chroma Cloud serves as the vector database for storing document embeddings and performing similarity-based retrieval.
 
-### Language Model
+### 4. Language Model
 
-The chatbot uses Groq for LLM inference. The model identifier is configurable in the application.
+The chatbot uses Groq for language model inference. The model identifier can be configured within the application.
 
-## ⚠️ Current Limitations
+### 5. Retrieval and Generation
 
-- Supports one PDF document at a time.
-- Uses a terminal-based interface.
-- Does not maintain conversational memory between questions.
-- The current indexing implementation clears and rebuilds the dedicated Chroma collection when the application runs.
-- Answers depend on the quality of PDF text extraction and retrieval.
-- Page references are based on the metadata supplied by the PDF loader.
+The retrieval pipeline identifies the five most relevant document chunks and supplies them as contextual input to the language model.
 
-**Note:** Use a dedicated Chroma Cloud collection for this application because the current indexing process deletes existing records in that collection before inserting new chunks.
+The model then generates a response based on the retrieved information.
 
-## 🔮 Future Improvements
+## Current Limitations
 
-- [ ] Build a Streamlit or React-based user interface.
-- [ ] Support multiple PDF uploads.
-- [ ] Implement conversational memory.
-- [ ] Add source-document citations and clickable page references.
-- [ ] Implement incremental document indexing to avoid unnecessary re-embedding.
-- [ ] Add document management and deletion functionality.
-- [ ] Improve retrieval using metadata filtering and reranking.
-- [ ] Deploy the application as a web-based chatbot.
+- Supports processing one PDF document at a time.
+- Uses a terminal-based conversational interface.
+- Does not retain conversational memory between questions.
+- Rebuilds the dedicated Chroma collection when the application runs.
+- Response quality depends on PDF text extraction and retrieval accuracy.
+- Page references depend on the metadata provided by the PDF loader.
 
-## 🎯 Learning Objectives
+**Important:** The current indexing implementation clears existing records from its dedicated Chroma collection before inserting new document chunks. Therefore, use a dedicated Chroma Cloud collection for this application to avoid affecting unrelated data.
 
-This project explores the practical implementation of:
+## Future Enhancements
+
+- [ ] Develop a web-based interface using Streamlit or React.
+- [ ] Support multiple PDF uploads and document processing.
+- [ ] Implement conversational memory for context-aware follow-up questions.
+- [ ] Add source citations and clickable PDF page references.
+- [ ] Implement incremental document indexing to reduce unnecessary embedding generation.
+- [ ] Introduce document management and deletion functionality.
+- [ ] Improve retrieval accuracy through metadata filtering and reranking.
+- [ ] Deploy the application as a web-based AI chatbot.
+
+## Learning Outcomes
+
+This project demonstrates the practical implementation of several concepts in modern AI application development:
 
 - Retrieval-Augmented Generation (RAG).
 - LangChain document loaders and text splitters.
 - Vector embeddings and semantic search.
-- Cloud-based vector databases.
-- LLM integration using Groq.
+- Cloud-based vector database integration.
+- Large Language Model integration using Groq.
 - LangChain Expression Language (LCEL).
-- End-to-end document question-answering pipelines.
+- Prompt engineering and context-grounded generation.
+- End-to-end document question-answering systems.
 
-## 👨‍💻 Author
+## Author
 
 **Sagnik Ghosh**
 
-- GitHub: [@Sagnik0310](https://github.com/Sagnik0310)
+GitHub: [Sagnik0310](https://github.com/Sagnik0310)
 
 ---
 
-If you find this project useful, consider giving the repository a ⭐!
+If you find this project useful, consider giving the repository a star on GitHub.
