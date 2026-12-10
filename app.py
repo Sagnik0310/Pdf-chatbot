@@ -39,35 +39,53 @@ for variable in required_variables:
 # 2. LOAD PDF
 # ==========================================
 
+# ==========================================
+# 2. LOAD MULTIPLE PDFs
+# ==========================================
+
 DATA_DIR = BASE_DIR / "data"
 
-pdf_files = list(DATA_DIR.glob("*.pdf"))
+pdf_files = sorted(DATA_DIR.glob("*.pdf"))
 
 if len(pdf_files) == 0:
     raise FileNotFoundError(
-        "No PDF found inside the data folder!"
+        "No PDFs found inside the data folder!"
     )
 
-if len(pdf_files) > 1:
-    raise ValueError(
-        "Please keep only one PDF inside the data folder!"
-    )
+documents = []
 
-pdf_path = str(pdf_files[0])
+print("\nLoading PDFs...")
 
-print("\nLoading PDF...")
+for pdf_path in pdf_files:
 
-loader = PyPDFLoader(pdf_path)
-documents = loader.load()
+    print("\nLoading:", pdf_path.name)
 
-if not documents:
-    raise ValueError("No content could be extracted from the PDF.")
+    loader = PyPDFLoader(str(pdf_path))
 
-print("PDF loaded successfully!")
-print("PDF name:", pdf_files[0].name)
-print("Total pages:", len(documents))
+    pages = loader.load()
+
+    if not pages or not any(
+        page.page_content.strip() for page in pages
+    ):
+        raise ValueError(
+            f"No content extracted from {pdf_path.name}"
+        )
+
+    # Store the PDF filename in metadata
+    for page in pages:
+        page.metadata["file_name"] = pdf_path.name
+
+    # Combine pages from all PDFs
+    documents.extend(pages)
+
+    print("PDF loaded successfully!")
+    print("Total pages:", len(pages))
 
 
+print("\nAll PDFs loaded successfully!")
+
+print("Total PDFs:", len(pdf_files))
+print("Total combined pages:", len(documents))
 # ==========================================
 # 3. SPLIT DOCUMENT
 # ==========================================
