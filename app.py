@@ -35,9 +35,6 @@ for variable in required_variables:
         raise ValueError(f"{variable} is missing from .env")
 
 
-# ==========================================
-# 2. LOAD PDF
-# ==========================================
 
 # ==========================================
 # 2. LOAD MULTIPLE PDFs
