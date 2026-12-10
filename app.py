@@ -174,7 +174,7 @@ print("Indexing completed successfully!")
 # ==========================================
 
 retriever = vectorstore.as_retriever(
-    search_kwargs={"k": 5}
+    search_kwargs={"k": 10}
 )
 
 
