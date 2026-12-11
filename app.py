@@ -151,10 +151,18 @@ print("\nIndexing PDF...")
 # Delete its existing records before indexing
 # the current PDFs.
 
-index.delete(
-    delete_all=True,
-    namespace=namespace
-)
+# Delete existing vectors only if namespace exists
+
+stats = index.describe_index_stats()
+
+if namespace in stats.namespaces:
+    index.delete(
+        delete_all=True,
+        namespace=namespace
+    )
+    print("Previous vectors deleted.")
+else:
+    print("No existing namespace. Starting fresh.")
 
 # Add the newly processed chunks
 
