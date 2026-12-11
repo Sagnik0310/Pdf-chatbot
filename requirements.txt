@@ -1,11 +1,23 @@
+
+# LangChain core
 langchain
-langchain-community
 langchain-core
+langchain-community
 langchain-text-splitters
+
+# Pinecone vector database
+pinecone
+langchain-pinecone
+
+# HuggingFace embeddings
 langchain-huggingface
-langchain-chroma
-langchain-groq
-chromadb
 sentence-transformers
+
+# Groq LLM
+langchain-groq
+
+# PDF processing
 pypdf
+
+# Environment variables
 python-dotenv
