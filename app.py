@@ -5,14 +5,14 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
-from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
+from langchain_pinecone import PineconeVectorStore
+from pinecone import Pinecone
 
 from dotenv import load_dotenv
 from pathlib import Path
 
 import os
-import chromadb
 
 
 # ==========================================
@@ -25,9 +25,7 @@ load_dotenv(BASE_DIR / ".env")
 
 required_variables = [
     "GROQ_API_KEY",
-    "CHROMA_API_KEY",
-    "CHROMA_TENANT",
-    "CHROMA_DATABASE"
+    "PINECONE_API_KEY"
 ]
 
 for variable in required_variables:
@@ -114,32 +112,33 @@ embeddings = HuggingFaceEmbeddings(
 
 
 # ==========================================
-# 5. CONNECT TO CHROMA CLOUD
+# 5. CONNECT TO PINECONE
 # ==========================================
 
-print("\nConnecting to Chroma Cloud...")
+print("\nConnecting to Pinecone...")
 
-client = chromadb.CloudClient(
-    api_key=os.getenv("CHROMA_API_KEY"),
-    tenant=os.getenv("CHROMA_TENANT"),
-    database=os.getenv("CHROMA_DATABASE")
+client = Pinecone(
+    api_key=os.getenv("PINECONE_API_KEY")
 )
 
-print("Connected to Chroma Cloud!")
+print("Connected to Pinecone!")
 
 
 # ==========================================
 # 6. CREATE VECTOR STORE
 # ==========================================
 
-collection_name = "pdf_reader_chatbot"
+index_name = "pdf-reader-chatbot"
 
-vectorstore = Chroma(
-    client=client,
-    collection_name=collection_name,
-    embedding_function=embeddings
+namespace = "pdf-documents"
+
+index = client.Index(index_name)
+
+vectorstore = PineconeVectorStore(
+    index=index,
+    embedding=embeddings,
+    namespace=namespace
 )
-
 
 # ==========================================
 # 7. INDEX DOCUMENT
@@ -148,17 +147,14 @@ vectorstore = Chroma(
 print("\nIndexing PDF...")
 
 # IMPORTANT:
-# This collection is dedicated to this chatbot.
+# This namespace is dedicated to this chatbot.
 # Delete its existing records before indexing
-# the current PDF.
+# the current PDFs.
 
-existing_data = vectorstore.get()
-
-existing_ids = existing_data["ids"]
-
-if existing_ids:
-    print("Removing old indexed chunks...")
-    vectorstore.delete(ids=existing_ids)
+index.delete(
+    delete_all=True,
+    namespace=namespace
+)
 
 # Add the newly processed chunks
 
