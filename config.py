@@ -37,6 +37,6 @@ def get_llm():
 
     return ChatGroq(
         model="openai/gpt-oss-120b",
-        temperature=0.1,
-        max_tokens=1024
+        temperature=0.3,
+        max_tokens=512
     )
