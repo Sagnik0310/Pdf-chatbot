@@ -1,4 +1,5 @@
 
+from langchain_community import memory
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import tools_condition
 
@@ -43,6 +44,8 @@ workflow.add_edge("tools", "agent")
 # Compile the graph
 
 agent = workflow.compile()
+
+graph = workflow.compile(checkpointer=memory)
 
 
 # Independent testing
